@@ -1,0 +1,77 @@
+---
+title: Memory endpoints
+description: The HTTP endpoints that capture, recall, search, trace, and inspect Memory Crystal state.
+---
+
+
+These are the HTTP doors for the memory side of the system.
+
+## What this means in practice
+
+Important endpoint families include:
+
+- capture
+- recall
+- search-messages
+- recent-messages
+- wake
+- checkpoint
+- trace
+- stats
+
+Important related tool surfaces include:
+
+- `crystal_recall`
+- `crystal_search_messages`
+- `crystal_recent`
+- `crystal_debug_recall`
+
+## How it actually works
+
+Key repo surfaces:
+
+- `convex/crystal/mcp.ts`
+- `packages/mcp-server/README.md`
+- `mcp-server/README.md`
+
+The modern and legacy MCP packages both depend on this underlying memory/API surface, even though they package it differently.
+
+## Commands / examples
+
+Representative endpoints:
+
+- `POST /api/mcp/capture`
+- `POST /api/mcp/recall`
+- `POST /api/mcp/search-messages`
+- `POST /api/mcp/recent-messages`
+- `POST /api/mcp/wake`
+- `POST /api/mcp/checkpoint`
+- `POST /api/mcp/trace`
+- `GET /api/mcp/stats`
+
+How these are used together in the plugin:
+
+1. `POST /api/mcp/recall` is the default semantic-recall path
+2. `POST /api/mcp/search-messages` is used for explicit history / factual-recall prompts
+3. `POST /api/mcp/recent-messages` is only used when recent message context is still needed after the first retrieval pass
+4. `POST /api/mcp/wake` provides first-turn session continuity
+5. `POST /api/mcp/capture` stores the finished turn back into memory
+
+For debugging:
+
+- `crystal_debug_recall` exposes the full wake / recall / search / recent bundle plus the rendered prompt sections
+- `debugRecallOutput=true` makes recall-style prompts inject that verbose debug payload directly, but this is meant for temporary debugging only
+
+## Common mistakes
+
+- assuming the endpoint list is the whole behavior without reading the surrounding logic in `mcp.ts`
+- mixing HTTP endpoints and MCP tool names without explaining the relationship
+- ignoring auth/rate-limit behavior when describing the API surface
+
+## Source of truth
+
+Primary files behind this page:
+
+- `convex/crystal/mcp.ts`
+- `packages/mcp-server/README.md`
+- `mcp-server/README.md`
